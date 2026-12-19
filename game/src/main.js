@@ -321,17 +321,26 @@ function bodyText(text, x, y, size, colour = '#eaf6ff') {
 function drawTitle(t) {
   dim(ctx, 0.18);
   const cx = W / 2;
-  bigText('AURORA RINGS', cx, H * 0.16, Math.min(84, W * 0.075), '#ffd166');
-  bigText('— SKY COURIER —', cx, H * 0.16 + 62, Math.min(34, W * 0.03), '#aee9ff');
-  bodyText('Thread all 10 rings down the dawn valley, then land on the runway.', cx, H * 0.16 + 112, 21);
+  bigText('AURORA RINGS', cx, H * 0.185, Math.min(84, W * 0.075), '#ffd166');
+  bigText('— SKY COURIER —', cx, H * 0.185 + 62, Math.min(34, W * 0.03), '#aee9ff');
+  bodyText('Thread all 10 rings down the dawn valley, then land on the runway.', cx, H * 0.185 + 112, 21);
+  // Controls card low on the screen, clear of the aircraft.
+  const cardW = Math.min(760, W - 320);
+  ctx.beginPath();
+  ctx.roundRect(cx - cardW / 2, H * 0.685, cardW, 104, 16);
+  ctx.fillStyle = 'rgba(10,18,34,0.72)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(140,200,240,0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
   const lines = [
     '← → ↑ ↓  or  WASD  pitch & roll      Mouse  steer',
     'SHIFT / CTRL  throttle      SPACE  boost      P  pause',
   ];
-  lines.forEach((line, i) => bodyText(line, cx, H * 0.70 + i * 34, 20, '#dff2ff'));
+  lines.forEach((line, i) => bodyText(line, cx, H * 0.685 + 24 + i * 30, 20, '#dff2ff'));
   const pulse = 0.72 + Math.sin(t * 3.4) * 0.28;
   ctx.globalAlpha = pulse;
-  bigText('Press ENTER or click to take off', cx, H * 0.70 + 92, 30, '#ffffff');
+  bigText('Press ENTER or click to take off', cx, H * 0.685 + 82, 26, '#ffffff');
   ctx.globalAlpha = 1;
 }
 
@@ -429,15 +438,16 @@ function setupShot(n) {
     state.ringsDone = 9;
     state.score = 6850;
     state.time = 96;
-    p.x = -14; p.y = 172; p.z = 6820;
-    p.speed = 76; p.throttle = 0.66; p.roll = 0.16; p.pitch = 0.05; p.vy = 4;
+    p.x = -95; p.y = 140; p.z = 6880;
+    p.speed = 76; p.throttle = 0.66; p.roll = 0.20; p.pitch = 0.05; p.vy = 4;
     state.heading = 354;
-    say('Ring 10 threaded next — then land!');
+    say('Final ring ahead — then bring her home!');
     state.messageAge = 0.4;
   } else if (n === 2) {
     state.mode = 'title';
-    state.demoT = 14;
-    stepDemo(0);
+    p.x = -40; p.y = 175; p.z = 1520;
+    p.speed = 74; p.throttle = 0.68; p.roll = 0.18; p.pitch = 0.08; p.vy = 6;
+    state.heading = 356;
     state.score = 0;
   } else if (n === 3) {
     // Just threaded ring 5: burst, popup, next ring ahead.
@@ -446,8 +456,8 @@ function setupShot(n) {
     state.ringsDone = 5;
     state.score = 3980;
     state.time = 58;
-    p.x = -196; p.y = 296; p.z = 3520;
-    p.speed = 84; p.throttle = 0.78; p.roll = -0.34; p.pitch = 0.18; p.vy = 14;
+    p.x = -205; p.y = 288; p.z = 3360;
+    p.speed = 84; p.throttle = 0.78; p.roll = -0.30; p.pitch = 0.18; p.vy = 14;
     p.boosting = true;
     state.heading = 338;
     popup('+780  CENTRED!');

@@ -46,7 +46,7 @@ export function drawCompass(ctx, w, heading) {
       - (heading - Math.round(heading / 5) * 5) * pxPerDeg;
     if (deg % 45 === 0) {
       label(ctx, COMPASS[deg / 45], x, 34, deg % 90 === 0 ? 21 : 15, deg === 0 ? GOLD : INK);
-    } else if (deg % 15 === 0) {
+    } else if (deg % 30 === 0) {
       label(ctx, String(deg / 10).padStart(2, '0'), x, 36, 13, DIM);
     }
     ctx.fillStyle = DIM;
@@ -79,6 +79,7 @@ function drawTape(ctx, x, y, h, value, step, title, unit, fmt) {
   for (let v = base - step * 4; v <= base + step * 4; v += step) {
     if (v < 0) continue;
     const ty = y + h / 2 - (v - value) * pxPerUnit;
+    if (ty < y + 44 || ty > y + h - 62) continue;
     ctx.fillStyle = DIM;
     ctx.fillRect(x + 12, ty - 1, 14, 2);
     label(ctx, fmt(v), x + 58, ty, 15, INK);
@@ -174,13 +175,19 @@ function drawMinimap(ctx, x, y, w, state) {
   ctx.stroke();
   // Runway.
   ctx.fillStyle = '#e8e8da';
-  ctx.fillRect(px(0) - 3, py(state.runwayZ + 1050), 6, py(state.runwayZ) - py(state.runwayZ + 1050));
+  ctx.fillRect(px(0) - 4.5, py(state.runwayZ + 1050), 9, py(state.runwayZ) - py(state.runwayZ + 1050));
   // Rings.
+  const next = nextRing(state.rings);
   for (const ring of state.rings) {
     ctx.beginPath();
-    ctx.arc(px(ring.x), py(ring.z), 4.5, 0, Math.PI * 2);
+    ctx.arc(px(ring.x), py(ring.z), ring === next ? 6.5 : 5, 0, Math.PI * 2);
     ctx.fillStyle = ring.state === 'passed' ? '#4ade80' : GOLD;
     ctx.fill();
+    if (ring === next) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
   }
   // Plane marker.
   const mx = px(state.plane.x), my = py(state.plane.z);
@@ -224,8 +231,8 @@ export function drawHud(ctx, view, state) {
   const px0 = w / 2 - pw / 2;
   const py0 = h - 128;
   panel(ctx, px0, py0, pw, 114, 16);
-  drawArtificialHorizon(ctx, px0 + 78, py0 + 57, 46, plane.roll, plane.pitch);
-  label(ctx, 'ATTITUDE', px0 + 78, py0 + 104, 10, DIM);
+  drawArtificialHorizon(ctx, px0 + 78, py0 + 50, 42, plane.roll, plane.pitch);
+  label(ctx, 'ATTITUDE', px0 + 78, py0 + 103, 10, DIM);
 
   // Throttle bar.
   const tx = px0 + 150, tw = 190;
@@ -261,8 +268,9 @@ export function drawHud(ctx, view, state) {
 
   drawMinimap(ctx, px0 + pw - 252, py0 + 16, 228, state);
 
-  // Objective line above the panel.
+  // Objective line above the panel (only while actually flying).
   const ring = nextRing(state.rings);
+  if (state.mode !== 'playing' && state.mode !== 'paused') return;
   const objective = ring
     ? `Fly through ring ${ring.index + 1} of 10`
     : 'All rings clear — land on the runway!';
@@ -272,7 +280,12 @@ export function drawHud(ctx, view, state) {
   // Next-ring pointer: arrow + distance, clamped to the screen.
   const target = ring || { x: 0, y: 26, z: state.runwayZ + 260 };
   const tp = project(view, target.x, target.y, target.z);
-  if (tp) {
+  if (tp && Math.abs(tp.x - w / 2) < 190 && tp.y > 130 && tp.y < py0 - 110) {
+    // Target already centred in view: just its distance, under the ring.
+    const dist = Math.max(0, Math.round(target.z - plane.z));
+    label(ctx, ring ? `RING ${ring.index + 1} · ${dist} m` : `RUNWAY · ${dist} m`,
+      tp.x, Math.min(py0 - 84, tp.y + 118), 16, GOLD);
+  } else if (tp) {
     const dist = Math.max(0, Math.round(target.z - plane.z));
     const ax = Math.max(140, Math.min(w - 140, tp.x));
     const ay = Math.max(150, Math.min(py0 - 96, tp.y - 74));

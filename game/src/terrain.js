@@ -70,33 +70,46 @@ export function drawSky(ctx, view) {
   ctx.fill();
 }
 
+// Smooth value noise so ridge crests roll instead of stepping.
+function ridgeNoise(z, seed) {
+  const cell = 460;
+  const i = Math.floor(z / cell);
+  const f = (z - i * cell) / cell;
+  const smooth = f * f * (3 - 2 * f);
+  return hash(i + seed) + (hash(i + 1 + seed) - hash(i + seed)) * smooth;
+}
+
 // One ridge silhouette on a side of the valley, with snow on the high crests.
 function drawRidge(ctx, view, side, inset, lift, colour, seed) {
   const crest = [];
   const base = [];
   for (let i = 0; i <= 26; i++) {
     const z = view.camZ + 60 + i * i * 14 + i * 90;
-    const peak = lift + 150 * hash(Math.floor(z / 420) + seed)
-      + 70 * Math.sin(z * 0.0016 + seed);
+    const peak = lift + 190 * ridgeNoise(z, seed)
+      + 55 * Math.sin(z * 0.0016 + seed);
     const top = project(view, side * (VALLEY_HALF + inset), peak, z);
     const foot = project(view, side * (VALLEY_HALF + inset - 130), -6, z);
     if (top && foot) { crest.push(top); base.push(foot); }
   }
   if (crest.length < 2) return;
   poly(ctx, [...crest, ...base.reverse()], colour);
-  // Snow caps: short bright strokes along the highest crest points.
+  // Snow caps: short bright strokes hugging the highest crest points.
   ctx.strokeStyle = view.palette.snow;
+  ctx.globalAlpha = 0.85;
   ctx.lineCap = 'round';
   for (let i = 1; i < crest.length - 1; i++) {
-    if (crest[i].y < crest[i - 1].y && crest[i].y < crest[i + 1].y) {
-      ctx.lineWidth = Math.max(2, 900 / crest[i].dz);
+    if (crest[i].y < crest[i - 1].y - 6 && crest[i].y < crest[i + 1].y - 6) {
+      ctx.lineWidth = Math.max(1.6, 620 / crest[i].dz);
       ctx.beginPath();
-      ctx.moveTo(crest[i - 1].x, crest[i - 1].y + ctx.lineWidth);
-      ctx.lineTo(crest[i].x, crest[i].y);
-      ctx.lineTo(crest[i + 1].x, crest[i + 1].y + ctx.lineWidth);
+      ctx.moveTo(crest[i].x + (crest[i - 1].x - crest[i].x) * 0.42,
+        crest[i].y + (crest[i - 1].y - crest[i].y) * 0.42 + ctx.lineWidth * 0.6);
+      ctx.lineTo(crest[i].x, crest[i].y + ctx.lineWidth * 0.4);
+      ctx.lineTo(crest[i].x + (crest[i + 1].x - crest[i].x) * 0.42,
+        crest[i].y + (crest[i + 1].y - crest[i].y) * 0.42 + ctx.lineWidth * 0.6);
       ctx.stroke();
     }
   }
+  ctx.globalAlpha = 1;
 }
 
 export function drawRidges(ctx, view) {
@@ -214,18 +227,18 @@ export function drawVillage(ctx, view) {
 
 // Clouds drifting at ring height: soft ellipse clusters.
 export function drawClouds(ctx, view) {
-  const startBand = Math.floor(view.camZ / 700);
+  const startBand = Math.floor(view.camZ / 900);
   for (let band = startBand + 6; band >= startBand; band--) {
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 2; k++) {
       const seed = band * 13 + k * 101;
-      const x = (hash(seed) - 0.5) * 1500;
-      const y = 310 + hash(seed + 1) * 150;
-      const z = band * 700 + hash(seed + 2) * 600;
+      const x = (hash(seed) - 0.5) * 1900;
+      const y = 360 + hash(seed + 1) * 150;
+      const z = band * 900 + hash(seed + 2) * 750;
       const c = project(view, x, y, z);
-      if (!c || c.dz > 6000) continue;
-      const r = 95 * c.s;
+      if (!c || c.dz > 6000 || c.dz < 420) continue;
+      const r = 72 * c.s;
       if (r < 4) continue;
-      ctx.fillStyle = 'rgba(255,238,232,0.82)';
+      ctx.fillStyle = 'rgba(255,238,232,0.62)';
       for (const [ox, oy, orr] of [[0, 0, 1], [-0.8, 0.16, 0.68], [0.85, 0.14, 0.72], [0.25, -0.3, 0.62]]) {
         ctx.beginPath();
         ctx.ellipse(c.x + ox * r, c.y + oy * r * 0.4, r * orr, r * orr * 0.34, 0, 0, Math.PI * 2);
@@ -243,8 +256,11 @@ export function drawClouds(ctx, view) {
 // and a four-light approach slope indicator.
 export function drawRunway(ctx, view, runwayZ, t) {
   const z0 = runwayZ, z1 = runwayZ + RUNWAY_LENGTH;
+  // Clamp the near edge to just ahead of the camera so the strip still
+  // draws while rolling down it after touchdown.
+  const zNear = Math.max(z0, view.camZ + 9);
   const corners = [
-    project(view, -RUNWAY_HALF, 0.6, z0), project(view, RUNWAY_HALF, 0.6, z0),
+    project(view, -RUNWAY_HALF, 0.6, zNear), project(view, RUNWAY_HALF, 0.6, zNear),
     project(view, RUNWAY_HALF, 0.6, z1), project(view, -RUNWAY_HALF, 0.6, z1),
   ];
   if (corners.some((c) => !c)) return;

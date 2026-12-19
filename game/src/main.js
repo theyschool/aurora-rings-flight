@@ -438,7 +438,7 @@ function setupShot(n) {
     state.ringsDone = 9;
     state.score = 6850;
     state.time = 96;
-    p.x = -70; p.y = 145; p.z = 6950;
+    p.x = -40; p.y = 122; p.z = 7000;
     p.speed = 76; p.throttle = 0.66; p.roll = 0.20; p.pitch = 0.05; p.vy = 4;
     state.heading = 354;
     say('Final ring ahead — then bring her home!');
@@ -456,8 +456,8 @@ function setupShot(n) {
     state.ringsDone = 5;
     state.score = 3980;
     state.time = 58;
-    p.x = -205; p.y = 288; p.z = 3360;
-    p.speed = 84; p.throttle = 0.78; p.roll = -0.30; p.pitch = 0.18; p.vy = 14;
+    p.x = -248; p.y = 266; p.z = 3360;
+    p.speed = 84; p.throttle = 0.78; p.roll = -0.22; p.pitch = 0.18; p.vy = 14;
     p.boosting = true;
     state.heading = 338;
     popup('+780  CENTRED!');

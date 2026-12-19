@@ -299,6 +299,38 @@ export function drawRunway(ctx, view, runwayZ, t) {
       ctx.fill();
     }
   }
+  // Control tower and hangar beside the strip: landmarks on final approach.
+  const towerBase = project(view, RUNWAY_X + 92, 0, z0 + 320);
+  const towerTop = project(view, RUNWAY_X + 92, 58, z0 + 320);
+  if (towerBase && towerTop && towerBase.dz < 5200) {
+    const tw = Math.max(3, 15 * towerBase.s);
+    ctx.fillStyle = fogged(view, '#e8dcc4', towerBase.dz);
+    ctx.fillRect(towerBase.x - tw / 2, towerTop.y, tw, towerBase.y - towerTop.y);
+    ctx.fillStyle = fogged(view, '#2c4a63', towerBase.dz);
+    ctx.fillRect(towerBase.x - tw * 0.85, towerTop.y - tw * 0.55, tw * 1.7, tw * 0.62);
+    ctx.fillStyle = 'rgba(255,220,140,0.95)';
+    ctx.fillRect(towerBase.x - tw * 0.7, towerTop.y - tw * 0.42, tw * 1.4, tw * 0.3);
+    if (Math.floor(t * 1.4) % 2 === 0) {
+      ctx.beginPath();
+      ctx.arc(towerBase.x, towerTop.y - tw * 0.85, Math.max(1.6, tw * 0.22), 0, Math.PI * 2);
+      ctx.fillStyle = '#7dffb0';
+      ctx.fill();
+    }
+  }
+  const hangar = project(view, RUNWAY_X + 105, 0, z0 + 560);
+  if (hangar && hangar.dz < 5200) {
+    const hw = 64 * hangar.s, hh = 24 * hangar.s;
+    if (hw > 4) {
+      ctx.fillStyle = fogged(view, '#b8573f', hangar.dz);
+      ctx.beginPath();
+      ctx.moveTo(hangar.x - hw / 2, hangar.y);
+      ctx.lineTo(hangar.x - hw / 2, hangar.y - hh * 0.55);
+      ctx.quadraticCurveTo(hangar.x, hangar.y - hh * 1.25, hangar.x + hw / 2, hangar.y - hh * 0.55);
+      ctx.lineTo(hangar.x + hw / 2, hangar.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
   // Approach lights running toward the threshold.
   for (let i = 1; i <= 5; i++) {
     const pt = project(view, RUNWAY_X, 1.2, z0 - i * 62);

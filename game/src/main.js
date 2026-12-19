@@ -441,8 +441,7 @@ function setupShot(n) {
     p.x = -40; p.y = 122; p.z = 7000;
     p.speed = 76; p.throttle = 0.66; p.roll = 0.20; p.pitch = 0.05; p.vy = 4;
     state.heading = 354;
-    say('Final ring ahead — then bring her home!');
-    state.messageAge = 0.4;
+    state.messageAge = 99;
   } else if (n === 2) {
     state.mode = 'title';
     p.x = -40; p.y = 175; p.z = 1520;

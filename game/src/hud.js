@@ -3,7 +3,7 @@
 // artificial horizon, throttle, vertical speed, score, lives and the course
 // minimap. Numbers are deliberately large so the HUD reads at a glance.
 
-import { project } from './world.js';
+import { RUNWAY_X, project } from './world.js';
 import { nextRing } from './rings.js';
 
 const INK = '#eaf6ff';
@@ -175,7 +175,7 @@ function drawMinimap(ctx, x, y, w, state) {
   ctx.stroke();
   // Runway.
   ctx.fillStyle = '#e8e8da';
-  ctx.fillRect(px(0) - 4.5, py(state.runwayZ + 1050), 9, py(state.runwayZ) - py(state.runwayZ + 1050));
+  ctx.fillRect(px(RUNWAY_X) - 4.5, py(state.runwayZ + 1050), 9, py(state.runwayZ) - py(state.runwayZ + 1050));
   // Rings.
   const next = nextRing(state.rings);
   for (const ring of state.rings) {
@@ -278,13 +278,17 @@ export function drawHud(ctx, view, state) {
   label(ctx, objective, w / 2, py0 - 31, 20, ring ? INK : GOLD);
 
   // Next-ring pointer: arrow + distance, clamped to the screen.
-  const target = ring || { x: 0, y: 26, z: state.runwayZ + 260 };
+  const target = ring || { x: RUNWAY_X, y: 26, z: state.runwayZ + 260 };
   const tp = project(view, target.x, target.y, target.z);
   if (tp && Math.abs(tp.x - w / 2) < 190 && tp.y > 130 && tp.y < py0 - 110) {
     // Target already centred in view: just its distance, under the ring.
     const dist = Math.max(0, Math.round(target.z - plane.z));
-    label(ctx, ring ? `RING ${ring.index + 1} · ${dist} m` : `RUNWAY · ${dist} m`,
-      tp.x, Math.min(py0 - 84, tp.y + 118), 16, GOLD);
+    const text = ring ? `RING ${ring.index + 1} · ${dist} m` : `RUNWAY · ${dist} m`;
+    const ly = Math.min(py0 - 84, tp.y + 118);
+    ctx.font = 'bold 16px system-ui, sans-serif';
+    const tw = ctx.measureText(text).width + 22;
+    panel(ctx, tp.x - tw / 2, ly - 15, tw, 30, 15);
+    label(ctx, text, tp.x, ly + 1, 16, GOLD);
   } else if (tp) {
     const dist = Math.max(0, Math.round(target.z - plane.z));
     const ax = Math.max(140, Math.min(w - 140, tp.x));

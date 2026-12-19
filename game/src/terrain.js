@@ -2,7 +2,7 @@
 // forest, village and the home runway. Everything is projected polygons and
 // gradients drawn fresh each frame; there are no image assets.
 
-import { VALLEY_HALF, RUNWAY_HALF, RUNWAY_LENGTH, hash, riverX, project, fogged } from './world.js';
+import { VALLEY_HALF, RUNWAY_X, RUNWAY_HALF, RUNWAY_LENGTH, hash, riverX, project, fogged } from './world.js';
 
 function poly(ctx, pts, fill) {
   ctx.beginPath();
@@ -260,15 +260,15 @@ export function drawRunway(ctx, view, runwayZ, t) {
   // draws while rolling down it after touchdown.
   const zNear = Math.max(z0, view.camZ + 9);
   const corners = [
-    project(view, -RUNWAY_HALF, 0.6, zNear), project(view, RUNWAY_HALF, 0.6, zNear),
-    project(view, RUNWAY_HALF, 0.6, z1), project(view, -RUNWAY_HALF, 0.6, z1),
+    project(view, RUNWAY_X - RUNWAY_HALF, 0.6, zNear), project(view, RUNWAY_X + RUNWAY_HALF, 0.6, zNear),
+    project(view, RUNWAY_X + RUNWAY_HALF, 0.6, z1), project(view, RUNWAY_X - RUNWAY_HALF, 0.6, z1),
   ];
   if (corners.some((c) => !c)) return;
   poly(ctx, corners, '#3a3f4a');
   // Threshold piano keys.
   ctx.fillStyle = '#f2f2ea';
   for (let i = 0; i < 6; i++) {
-    const x = -RUNWAY_HALF + 6 + i * 9.6;
+    const x = RUNWAY_X - RUNWAY_HALF + 6 + i * 9.6;
     const a = project(view, x, 0.7, z0 + 14);
     const b = project(view, x + 4.4, 0.7, z0 + 14);
     const c = project(view, x + 4.4, 0.7, z0 + 74);
@@ -277,16 +277,16 @@ export function drawRunway(ctx, view, runwayZ, t) {
   }
   // Centreline dashes.
   for (let z = z0 + 130; z < z1 - 60; z += 110) {
-    const a = project(view, -1.6, 0.7, z);
-    const b = project(view, 1.6, 0.7, z);
-    const c = project(view, 1.6, 0.7, z + 55);
-    const d = project(view, -1.6, 0.7, z + 55);
+    const a = project(view, RUNWAY_X - 1.6, 0.7, z);
+    const b = project(view, RUNWAY_X + 1.6, 0.7, z);
+    const c = project(view, RUNWAY_X + 1.6, 0.7, z + 55);
+    const d = project(view, RUNWAY_X - 1.6, 0.7, z + 55);
     if (a && b && c && d) poly(ctx, [a, b, c, d], '#f6e9b8');
   }
   // Edge lights, gently pulsing.
   for (let z = z0; z <= z1; z += 105) {
     for (const side of [-1, 1]) {
-      const pt = project(view, side * (RUNWAY_HALF + 4), 1.4, z);
+      const pt = project(view, RUNWAY_X + side * (RUNWAY_HALF + 4), 1.4, z);
       if (!pt) continue;
       const r = Math.max(1.4, 2.6 * pt.s);
       ctx.beginPath();
@@ -301,7 +301,7 @@ export function drawRunway(ctx, view, runwayZ, t) {
   }
   // Approach lights running toward the threshold.
   for (let i = 1; i <= 5; i++) {
-    const pt = project(view, 0, 1.2, z0 - i * 62);
+    const pt = project(view, RUNWAY_X, 1.2, z0 - i * 62);
     if (!pt) continue;
     const r = Math.max(1.6, 3 * pt.s);
     ctx.beginPath();

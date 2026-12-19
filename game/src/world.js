@@ -9,6 +9,7 @@
 export const VALLEY_HALF = 450;      // half width of the flat valley floor
 export const CEILING = 540;          // soft altitude ceiling
 export const RING_RADIUS = 44;       // metres, generous enough to thread
+export const RUNWAY_X = 130;       // home strip sits east of the river
 export const RUNWAY_HALF = 30;
 export const RUNWAY_LENGTH = 1050;
 

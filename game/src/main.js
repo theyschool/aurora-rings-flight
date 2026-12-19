@@ -5,7 +5,7 @@
 // re-forms further ahead at a score cost, and terrain, stalls and hot
 // arrivals cost a life. Keyboard and mouse, no network, no assets.
 
-import { CEILING, RUNWAY_HALF, RUNWAY_LENGTH, terrainHeight, makeView, project } from './world.js';
+import { CEILING, RUNWAY_X, RUNWAY_HALF, RUNWAY_LENGTH, terrainHeight, makeView, project } from './world.js';
 import { drawSky, drawRidges, drawValleyFloor, drawForest, drawVillage, drawClouds, drawRunway } from './terrain.js';
 import { drawAircraft, drawPlaneShadow } from './aircraft.js';
 import { makeCourse, nextRing, checkRingCrossing, reformRing, drawRings, makeBurst, stepParticles, drawParticles } from './rings.js';
@@ -167,7 +167,7 @@ function crash(reason) {
   const p = state.plane;
   const ring = nextRing(state.rings);
   p.z = Math.max(0, (ring ? ring.z : state.runwayZ) - 850);
-  p.x = ring ? ring.x * 0.5 : 0;
+  p.x = ring ? ring.x * 0.5 : RUNWAY_X;
   p.y = 210;
   p.vx = 0; p.vy = 0;
   p.speed = 68;
@@ -254,7 +254,7 @@ function stepFlight(dt) {
   }
 
   // Touchdown / terrain.
-  const overRunway = Math.abs(p.x) <= RUNWAY_HALF + 8
+  const overRunway = Math.abs(p.x - RUNWAY_X) <= RUNWAY_HALF + 8
     && p.z >= state.runwayZ && p.z <= state.runwayZ + RUNWAY_LENGTH;
   if (p.y <= groundHere + 5 && p.invuln <= 0) {
     if (overRunway && !nextRing(state.rings)) {
@@ -438,7 +438,7 @@ function setupShot(n) {
     state.ringsDone = 9;
     state.score = 6850;
     state.time = 96;
-    p.x = -95; p.y = 140; p.z = 6880;
+    p.x = -70; p.y = 145; p.z = 6950;
     p.speed = 76; p.throttle = 0.66; p.roll = 0.20; p.pitch = 0.05; p.vy = 4;
     state.heading = 354;
     say('Final ring ahead — then bring her home!');
@@ -476,7 +476,7 @@ function setupShot(n) {
     state.finalBonus = 2550;
     state.lives = 3;
     state.time = 131;
-    p.x = 2; p.y = 9; p.z = state.runwayZ + 330;
+    p.x = RUNWAY_X + 2; p.y = 9; p.z = state.runwayZ + 330;
     p.speed = 41; p.throttle = 0.14; p.roll = 0.02; p.pitch = 0.10; p.vy = -2;
     state.heading = 2;
   }

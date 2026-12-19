@@ -29,14 +29,23 @@ const caps: DossierCaps = {
 };
 
 function handIn(): void {
+  // Fail loudly here, with a readable reason, rather than deep inside the
+  // dossier builder when a folder is missing.
+  for (const folder of ['game', 'screenshots']) {
+    if (!existsSync(join(repoRoot, folder))) {
+      throw new Error(`aurora-rings-flight: ${folder}/ is missing beside main.ts`);
+    }
+  }
   mkdirSync(outputDir, { recursive: true });
   cpSync(join(repoRoot, 'game'), join(outputDir, 'game'), { recursive: true });
   mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
-  if (existsSync(join(repoRoot, 'screenshots'))) {
-    cpSync(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
-  }
-  writeFileSync(join(outputDir, 'dossier.json'), buildDossier(outputDir, caps));
-  console.log(`aurora-rings-flight: game/, screenshots/ and dossier.json written to ${outputDir}`);
+  cpSync(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
+  const dossier = buildDossier(outputDir, caps);
+  writeFileSync(join(outputDir, 'dossier.json'), dossier);
+  console.log(
+    `aurora-rings-flight: game/, screenshots/ and dossier.json `
+    + `(${dossier.length.toLocaleString('en-US')} bytes) written to ${outputDir}`,
+  );
 }
 
 try {
